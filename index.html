@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Taskly – Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0d0d; --surface: #161616; --card: #1c1c1c;
+      --accent: #e8c547; --accent2: #ff6b4a;
+      --text: #f0ede6; --muted: #7a7a7a; --border: #272727;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-weight: 300;
+      min-height: 100vh; overflow-x: hidden;
+    }
+    /* noise */
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+    /* NAV */
+    nav {
+      position:fixed; top:0; left:0; right:0;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1.2rem 3rem;
+      background:rgba(13,13,13,0.88); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border); z-index:100;
+    }
+    .nav-logo { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--accent); letter-spacing:-0.02em; }
+    .nav-logo span { color:var(--accent2); }
+    .nav-links { display:flex; gap:2rem; align-items:center; }
+    nav a { color:var(--muted); text-decoration:none; font-size:0.88rem; letter-spacing:0.07em; text-transform:uppercase; transition:color .2s; }
+    nav a:hover, nav a.active { color:var(--text); }
+    .nav-cta { background:var(--accent); color:var(--bg)!important; padding:.48rem 1.2rem; border-radius:2px; font-weight:500!important; transition:background .2s!important; }
+    .nav-cta:hover { background:#f0d060!important; }
+    /* HERO */
+    .hero {
+      min-height:100vh; display:flex; align-items:center;
+      padding:8rem 3rem 4rem; position:relative; overflow:hidden;
+    }
+    .blob {
+      position:absolute; border-radius:50%; filter:blur(100px); pointer-events:none;
+      animation:drift 9s ease-in-out infinite alternate;
+    }
+    .blob.b1 { width:480px; height:480px; background:rgba(232,197,71,.07); top:-80px; right:-80px; }
+    .blob.b2 { width:340px; height:340px; background:rgba(255,107,74,.06); bottom:40px; left:-60px; animation-direction:alternate-reverse; animation-duration:11s; }
+    @keyframes drift { from{transform:translate(0,0)} to{transform:translate(28px,18px)} }
+    .hero-content { max-width:680px; position:relative; z-index:1; opacity:0; animation:fadeUp .9s .15s forwards; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .hero-tag {
+      display:inline-block; font-size:.73rem; letter-spacing:.15em; text-transform:uppercase;
+      color:var(--accent); border:1px solid rgba(232,197,71,.28); padding:.28rem .8rem;
+      border-radius:2px; margin-bottom:1.8rem;
+    }
+    .hero h1 {
+      font-family:'Playfair Display',serif; font-size:clamp(3rem,7vw,5.4rem);
+      font-weight:900; line-height:1.06; letter-spacing:-.03em; margin-bottom:1.4rem;
+    }
+    .hero h1 em { font-style:italic; color:var(--accent); }
+    .hero p { font-size:1.08rem; color:var(--muted); line-height:1.72; max-width:510px; margin-bottom:2.4rem; }
+    .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
+    .btn-primary {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:var(--accent); color:var(--bg); text-decoration:none;
+      padding:.82rem 1.9rem; font-family:'DM Sans',sans-serif; font-weight:500; font-size:.93rem;
+      border-radius:2px; transition:transform .2s, background .2s;
+    }
+    .btn-primary:hover { background:#f0d060; transform:translateY(-2px); }
+    .btn-secondary {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:transparent; color:var(--text); text-decoration:none;
+      padding:.82rem 1.9rem; font-family:'DM Sans',sans-serif; font-weight:400; font-size:.93rem;
+      border:1px solid var(--border); border-radius:2px; transition:border-color .2s, transform .2s;
+    }
+    .btn-secondary:hover { border-color:var(--muted); transform:translateY(-2px); }
+    .stats {
+      display:flex; gap:3rem; margin-top:4rem; padding-top:2.4rem;
+      border-top:1px solid var(--border); flex-wrap:wrap;
+      opacity:0; animation:fadeUp .9s .55s forwards;
+    }
+    .stat-num { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--accent); }
+    .stat-label { font-size:.78rem; color:var(--muted); letter-spacing:.05em; margin-top:.2rem; }
+    /* FEATURES */
+    .features { padding:6rem 3rem; position:relative; z-index:1; }
+    .section-header { display:flex; align-items:baseline; gap:1.2rem; margin-bottom:3.5rem; }
+    .section-header h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:700; }
+    .section-header .line { flex:1; height:1px; background:linear-gradient(to right,var(--border),transparent); max-width:280px; }
+    .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:1.4rem; }
+    .feature-card {
+      background:var(--card); border:1px solid var(--border); border-radius:4px;
+      padding:2rem; transition:border-color .25s, transform .25s;
+      opacity:0; animation:fadeUp .7s forwards;
+    }
+    .feature-card:nth-child(1){animation-delay:.1s} .feature-card:nth-child(2){animation-delay:.2s}
+    .feature-card:nth-child(3){animation-delay:.3s} .feature-card:nth-child(4){animation-delay:.4s}
+    .feature-card:hover { border-color:rgba(232,197,71,.35); transform:translateY(-4px); }
+    .feature-icon { font-size:1.7rem; margin-bottom:.9rem; }
+    .feature-card h3 { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; margin-bottom:.5rem; }
+    .feature-card p { font-size:.88rem; color:var(--muted); line-height:1.68; }
+    /* CTA BANNER */
+    .cta-banner {
+      margin:0 3rem 6rem; background:linear-gradient(135deg,#1a1800 0%,#1e1e1e 60%);
+      border:1px solid rgba(232,197,71,.18); border-radius:6px; padding:3.2rem;
+      display:flex; align-items:center; justify-content:space-between; gap:2rem; flex-wrap:wrap;
+      position:relative; overflow:hidden; z-index:1;
+    }
+    .cta-banner::before {
+      content:''; position:absolute; top:-60px; right:-60px;
+      width:210px; height:210px; border-radius:50%;
+      background:rgba(232,197,71,.05); pointer-events:none;
+    }
+    .cta-banner h2 { font-family:'Playfair Display',serif; font-size:clamp(1.4rem,3vw,2.1rem); font-weight:700; }
+    .cta-banner p { font-size:.93rem; color:var(--muted); margin-top:.4rem; }
+    /* FOOTER */
+    footer {
+      border-top:1px solid var(--border); padding:1.8rem 3rem;
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+      color:var(--muted); font-size:.8rem; position:relative; z-index:1;
+    }
+    .footer-logo { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--accent); }
+    @media(max-width:640px){
+      nav{padding:1rem 1.5rem;} .hero{padding:7rem 1.5rem 3rem;}
+      .features{padding:3rem 1.5rem;} .cta-banner{margin:0 1.5rem 4rem; padding:2rem 1.5rem;}
+      footer{padding:1.5rem;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Task<span>ly</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="todo.html" class="nav-cta">Open Tasks →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="hero-content">
+    <span class="hero-tag">✦ Your personal focus tool</span>
+    <h1>Do less.<br><em>Achieve</em> more.</h1>
+    <p>Taskly strips away the noise so you can focus on what matters. Add tasks, check them off, and watch your day take shape — one action at a time.</p>
+    <div class="hero-btns">
+      <a href="todo.html" class="btn-primary">Start My List →</a>
+      <a href="#features" class="btn-secondary">See Features</a>
+    </div>
+    <div class="stats">
+      <div><div class="stat-num">∞</div><div class="stat-label">Tasks you can add</div></div>
+      <div><div class="stat-num">0ms</div><div class="stat-label">Load time</div></div>
+      <div><div class="stat-num">100%</div><div class="stat-label">Works offline — no account</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="section-header">
+    <h2>Built for clarity</h2>
+    <div class="line"></div>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Instant capture</h3>
+      <p>Hit Enter and your thought is locked in. No friction, no menus — just fast input that keeps up with your brain.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Priority tagging</h3>
+      <p>Mark tasks as high, medium, or low priority so the most important work always floats to your attention.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💾</div>
+      <h3>Persists locally</h3>
+      <p>Your tasks are saved in your browser. Refresh, close, reopen — they're still there, ready for you.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✨</div>
+      <h3>Clean completion</h3>
+      <p>Striking through a finished task is genuinely satisfying. Watch your progress accumulate with each check.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cta-banner">
+  <div>
+    <h2>Ready to get things done?</h2>
+    <p>Your list is one click away. No sign-up, no fuss.</p>
+  </div>
+  <a href="todo.html" class="btn-primary" style="white-space:nowrap">Open Taskly →</a>
+</div>
+
+<footer>
+  <div class="footer-logo">Taskly</div>
+  <div>Built with ☕ and focus · No data leaves your device</div>
+</footer>
+
+</body>
+</html>
